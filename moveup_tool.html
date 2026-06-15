@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoveUp · Market Research Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #111111;
+    --ink-soft: #555555;
+    --ink-faint: #999999;
+    --paper: #F7F5F1;
+    --paper-white: #FFFFFF;
+    --rule: #E2DDD6;
+    --accent: #C84B1F;
+    --accent-soft: #F5EDE8;
+    --success: #2A6B3C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding: 18px 48px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .masthead-left { display: flex; align-items: baseline; gap: 16px; }
+  .masthead-brand {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+  }
+  .masthead-divider { width: 1px; height: 16px; background: var(--rule); }
+  .masthead-sub {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--ink-faint);
+    font-weight: 500;
+  }
+  .masthead-date {
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 56px 48px 40px;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 48px;
+    align-items: end;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .hero-headline {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+  .hero-deck {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 520px;
+  }
+  .hero-meta {
+    background: var(--paper-white);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 20px 22px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+  }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-label { color: var(--ink-faint); font-weight: 400; }
+  .meta-val { font-weight: 500; color: var(--ink); }
+
+  /* CONTROLS */
+  .controls {
+    padding: 32px 48px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .run-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 13px 32px;
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .run-btn:hover { background: #333; }
+  .run-btn:disabled { background: #bbb; cursor: not-allowed; }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-soft);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .status-pill.visible { opacity: 1; }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid var(--rule);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* BRIEF */
+  .brief {
+    display: none;
+    padding: 0 48px 64px;
+  }
+
+  .brief-header {
+    padding: 36px 0 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .brief-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    letter-spacing: -0.3px;
+  }
+  .brief-timestamp {
+    font-size: 11px;
+    color: var(--ink-faint);
+  }
+
+  .sections-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  .section {
+    padding: 32px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section:nth-child(odd) { padding-right: 40px; border-right: 1px solid var(--rule); }
+  .section:nth-child(even) { padding-left: 40px; }
+
+  .section-tag {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 20px;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .section-content {
+    font-size: 14px;
+    line-height: 1.85;
+    color: #2a2a2a;
+    white-space: pre-wrap;
+  }
+
+  /* VERDICT — full width */
+  .verdict {
+    grid-column: 1 / -1;
+    padding: 36px 0 0;
+    border-bottom: none;
+  }
+  .verdict-inner {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 6px;
+    padding: 32px 36px;
+    margin-top: 16px;
+  }
+  .verdict-inner .section-content {
+    color: #e8e8e8;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .verdict-tag { color: var(--accent) !important; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 2px solid var(--ink);
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+  }
+  .footer-note { font-size: 11px; color: var(--ink-faint); }
+
+  @media (max-width: 768px) {
+    .masthead, .hero, .controls, .brief { padding-left: 20px; padding-right: 20px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-meta { display: none; }
+    .hero-headline { font-size: 32px; }
+    .sections-grid { grid-template-columns: 1fr; }
+    .section:nth-child(odd) { padding-right: 0; border-right: none; }
+    .section:nth-child(even) { padding-left: 0; }
+    .footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-left">
+    <span class="masthead-brand">MoveUp</span>
+    <div class="masthead-divider"></div>
+    <span class="masthead-sub">Market Intelligence</span>
+  </div>
+  <span class="masthead-date" id="todayDate"></span>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-eyebrow">Strategic Research Brief</div>
+    <h1 class="hero-headline">Corporate Wellness:<br>Opportunity or Distraction?</h1>
+    <p class="hero-deck">An AI-powered research brief for the MoveUp founding team. Covers market size, what's worked in India, what's failed, the sales motion, and a direct verdict — generated fresh each time.</p>
+  </div>
+  <div class="hero-meta">
+    <div class="meta-row"><span class="meta-label">Company</span><span class="meta-val">MoveUp</span></div>
+    <div class="meta-row"><span class="meta-label">Stage</span><span class="meta-val">18 months · ₹2Cr ARR</span></div>
+    <div class="meta-row"><span class="meta-label">Current ICP</span><span class="meta-val">Urban men, 25–40</span></div>
+    <div class="meta-row"><span class="meta-label">Product</span><span class="meta-val">Hybrid coaching</span></div>
+    <div class="meta-row"><span class="meta-label">Question</span><span class="meta-val">Enter corp. wellness?</span></div>
+  </div>
+</section>
+
+<div class="controls">
+  <button class="run-btn" id="runBtn" onclick="generateBrief()">Generate Research Brief →</button>
+  <div class="status-pill" id="statusPill">
+    <div class="spinner"></div>
+    <span id="statusText">Analysing Indian corporate wellness market...</span>
+  </div>
+</div>
+
+<div class="brief" id="brief">
+  <div class="brief-header">
+    <div class="brief-title">Research Brief · Corporate Wellness India</div>
+    <div class="brief-timestamp" id="briefTimestamp"></div>
+  </div>
+
+  <div class="sections-grid">
+    <div class="section" id="sec1">
+      <div class="section-tag">01 · Market Reality</div>
+      <div class="section-title">Size, TAM/SOM & What the Numbers Actually Say</div>
+      <div class="section-content" id="content1">Generating...</div>
+    </div>
+
+    <div class="section" id="sec2">
+      <div class="section-tag">02 · What Has Worked</div>
+      <div class="section-title">Companies That Cracked It & How</div>
+      <div class="section-content" id="content2">Generating...</div>
+    </div>
+
+    <div class="section" id="sec3">
+      <div class="section-tag">03 · What Has Failed</div>
+      <div class="section-title">Failure Cases & Why They Collapsed</div>
+      <div class="section-content" id="content3">Generating...</div>
+    </div>
+
+    <div class="section" id="sec4">
+      <div class="section-tag">04 · The Sales Motion</div>
+      <div class="section-title">How You Actually Sell Into Corporate India</div>
+      <div class="section-content" id="content4">Generating...</div>
+    </div>
+
+    <div class="section" id="sec5">
+      <div class="section-tag">05 · Product Delta</div>
+      <div class="section-title">How the Product Would Have to Change</div>
+      <div class="section-content" id="content5">Generating...</div>
+    </div>
+
+    <div class="section" id="sec6">
+      <div class="section-tag">06 · Customer Delta</div>
+      <div class="section-title">Who You'd Be Selling To vs. Who You Sell To Now</div>
+      <div class="section-content" id="content6">Generating...</div>
+    </div>
+
+    <div class="section verdict" id="sec7">
+      <div class="section-tag verdict-tag">07 · Verdict</div>
+      <div class="section-title">The Recommendation & When to Reverse It</div>
+      <div class="verdict-inner">
+        <div class="section-content" id="content7">Generating...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <span class="footer-note">MoveUp · Internal Research Tool · Not for distribution</span>
+  <span class="footer-note">Powered by Claude · Built by Abhimanyu</span>
+</footer>
+
+<script>
+  const API_KEY = 'YOUR_API_KEY_HERE';
+
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const sections = [
+    {
+      id: 'content1',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious.
+
+Research task: Write a deep research section on MARKET REALITY for Indian corporate wellness.
+
+Cover: total addressable market in India with actual rupee figures and how you derive them, serviceable obtainable market for a company at MoveUp's stage, year-on-year growth rate of this sector in India, how much Indian companies actually spend per employee on wellness annually, which sectors spend the most (IT, BFSI, pharma, etc.), and how the market has evolved post-COVID.
+
+Constraints: Every number must come with your reasoning for it. Do not use global figures and scale down — reason from India specifically. Do not hedge. If you are uncertain about a figure, say so briefly and give your best estimate with basis.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words. Dense with specifics.`
+    },
+    {
+      id: 'content2',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious.
+
+Research task: Write a deep research section on WHAT HAS WORKED in Indian corporate wellness.
+
+Name at least 3-4 specific companies (Indian or operating in India) that have successfully sold into corporate wellness. For each: what they sold, which companies bought it, what made it work, approximate revenue or scale if known. Include at least one platform play and one service-heavy play. Explain what the pattern is across the winners — what do the successful ones have in common?
+
+Constraints: Be specific. No generic statements about "employee engagement" without grounding them in what actually happened. If you name a company, say something concrete about them.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words.`
+    },
+    {
+      id: 'content3',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious.
+
+Research task: Write a deep research section on WHAT HAS FAILED in Indian corporate wellness.
+
+Give at least 3 specific failure cases — companies, approaches, or models that did not work. For each: what they tried, why it seemed like a good idea, and the actual reason it failed. Go beyond surface-level (don't just say "low engagement") — what was the structural or commercial reason? Include at least one case where a good product failed because of the sales motion, and one where engagement collapsed post-sale.
+
+Constraints: Be direct about why things failed. No softening. These are instructive cases, not cautionary tales to be handled gently.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words.`
+    },
+    {
+      id: 'content4',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious.
+
+Research task: Write a deep research section on THE SALES MOTION for corporate wellness in India.
+
+Cover: who actually makes the buying decision (HR, L&D, CFO, CEO — and how this varies by company size), what the typical sales cycle looks like in weeks or months, what budget bucket this comes from and how it gets approved, what procurement looks like at large Indian enterprises vs. mid-size companies, what a pilot typically looks like and how companies evaluate before committing, and what the renewal dynamic looks like — what makes companies renew vs. churn.
+
+Constraints: This should read like advice from someone who has personally sold into Indian corporates, not a textbook on B2B sales. Include the friction points that don't show up in the brochure.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words.`
+    },
+    {
+      id: 'content5',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious. Current product: individualised app-based programming + 1:1 coach check-ins, designed for gym-serious men who sought MoveUp out.
+
+Research task: Write a deep research section on PRODUCT DELTA — how MoveUp's product would need to change to serve corporate wellness.
+
+Cover: what a corporate wellness product actually needs to include that MoveUp's current product doesn't (reporting, admin dashboards, group features, content breadth), what the current product does well that might transfer, what would need to be built from scratch vs. adapted, how the coaching model changes when you're serving a heterogeneous employee population vs. self-selected gym-serious individuals, and what the minimum viable corporate product looks like.
+
+Constraints: Be honest about the gap. Don't minimise the build required. But also don't overstate it — be precise about what's a real gap vs. a cosmetic change.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words.`
+    },
+    {
+      id: 'content6',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious — they sought MoveUp out, they are motivated, they know what they want.
+
+Research task: Write a deep research section on CUSTOMER DELTA — how the end user in corporate wellness differs from MoveUp's current customer.
+
+Cover: the motivation gap (self-selected vs. employer-enrolled), fitness literacy and baseline fitness levels across a typical Indian employee population, gender and age distribution differences, engagement patterns (when do corporate users actually use wellness products vs. MoveUp's current users), what drives retention in each context, and what the implications are for coaching — can MoveUp's current coaches serve this population well, or is there a hiring and training gap?
+
+Constraints: Be specific about the Indian context. The average Infosys or HDFC employee is not the same as MoveUp's current customer — say exactly how and why that matters.
+
+Format: Flowing paragraphs, no bullet points. Minimum 400 words.`
+    },
+    {
+      id: 'content7',
+      prompt: `You are a senior operator with 20 years in fitness and health in India. MoveUp is a Bengaluru-based fitness startup, 18 months old, ₹2Cr ARR. Hybrid coaching: app-based programming + 1:1 check-ins. Current customers: urban Indian men, 25-40, gym-serious. Growth is happening but becoming operationally messy.
+
+You have just completed a thorough research brief covering: market size and TAM/SOM, what has worked in Indian corporate wellness, what has failed, the sales motion, the product changes required, and the customer differences.
+
+Final task: Write the VERDICT. Give MoveUp's founder a direct go/no-go recommendation on entering corporate wellness.
+
+Structure it as: your recommendation in 2-3 sentences up front (no burying the lede), your 3 strongest reasons for that recommendation, the single condition under which you would reverse the recommendation, and what MoveUp should do in the next 30 days regardless of which direction they go.
+
+Constraints: Do not sit on the fence. Do not say "it depends" without immediately saying what it depends on and resolving it. The founder needs to make a call today. Be the operator who gives them one.
+
+Format: Flowing paragraphs, no bullet points. Minimum 300 words. This is the most important section — make it count.`
+    }
+  ];
+
+  async function callClaude(prompt) {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 4000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.content[0].text;
+  }
+
+  const statusMessages = [
+    'Sizing the Indian corporate wellness market...',
+    'Researching what has worked and what has failed...',
+    'Mapping the sales motion...',
+    'Analysing product and customer gaps...',
+    'Drafting the verdict...'
+  ];
+
+  async function generateBrief() {
+    const btn = document.getElementById('runBtn');
+    const pill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    const brief = document.getElementById('brief');
+
+    btn.disabled = true;
+    pill.classList.add('visible');
+    brief.style.display = 'block';
+    brief.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Reset all content
+    sections.forEach(s => { document.getElementById(s.id).textContent = 'Generating...'; });
+
+    let msgIndex = 0;
+    const msgInterval = setInterval(() => {
+      msgIndex = (msgIndex + 1) % statusMessages.length;
+      statusText.textContent = statusMessages[msgIndex];
+    }, 3000);
+
+    // Run all section prompts in parallel
+    await Promise.all(sections.map(async (s) => {
+      try {
+        const result = await callClaude(s.prompt);
+        document.getElementById(s.id).textContent = result;
+      } catch (err) {
+        document.getElementById(s.id).textContent = 'Error: ' + err.message;
+      }
+    }));
+
+    clearInterval(msgInterval);
+    pill.classList.remove('visible');
+    btn.disabled = false;
+
+    document.getElementById('briefTimestamp').textContent =
+      'Generated ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) + ' · claude-sonnet-4-6';
+  }
+</script>
+</body>
+</html>
